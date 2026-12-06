@@ -7,6 +7,10 @@ command -v protoc >/dev/null
 tools_dir=$(mktemp -d)
 trap 'rm -rf "$tools_dir"' EXIT
 export GOBIN="$tools_dir"
+if command -v cygpath >/dev/null 2>&1 && [ "$(go env GOHOSTOS)" = windows ]; then
+  export GOBIN
+  GOBIN=$(cygpath -w "$tools_dir")
+fi
 go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
 go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
 go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-grpc-gateway@v2.27.3
@@ -14,7 +18,15 @@ go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2@v2.27.
 go install github.com/mikefarah/yq/v4@v4.45.1
 export PATH="$tools_dir:$PATH"
 mkdir -p gen/go
-protoc -I proto \
+protoc_include=${PROTOC_INCLUDE:-$(dirname "$(command -v protoc)")/../include}
+include_args=()
+if [[ -f "$protoc_include/google/protobuf/descriptor.proto" ]]; then
+  # Native protoc can misread a non-ASCII installation path on Windows.
+  mkdir -p "$tools_dir/include/google"
+  cp -R "$protoc_include/google/protobuf" "$tools_dir/include/google/"
+  include_args=(-I "$tools_dir/include")
+fi
+protoc -I proto "${include_args[@]}" \
   --go_out=gen/go --go_opt=paths=source_relative \
   --go-grpc_out=gen/go --go-grpc_opt=paths=source_relative \
   --grpc-gateway_out=gen/go --grpc-gateway_opt=paths=source_relative \

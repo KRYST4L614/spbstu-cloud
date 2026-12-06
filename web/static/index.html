@@ -15,7 +15,7 @@
         <button class="tab" data-mode="register">Sign up</button>
       </div>
       <form id="auth-form" novalidate>
-        <label>Email<input type="email" name="email" required autocomplete="email" aria-describedby="auth-error"></label>
+        <label>Login<input type="text" name="login" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_.\-]{3,32}" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="auth-error"></label>
         <label>Password<input type="password" name="password" required autocomplete="current-password" aria-describedby="auth-error"></label>
         <p class="error" id="auth-error" role="alert" aria-atomic="true"></p>
         <button type="submit" class="primary" id="auth-submit">Log in</button>
@@ -36,7 +36,7 @@
           <small id="usage-text"></small>
         </div>
         <a href="/swagger/" target="_blank" rel="noopener">API</a>
-        <span id="user-email"></span>
+        <span id="user-login"></span>
         <button id="logout">Log out</button>
       </div>
     </header>

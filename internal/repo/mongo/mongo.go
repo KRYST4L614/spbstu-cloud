@@ -16,7 +16,7 @@ import (
 
 type userDocument struct {
 	ID           bson.ObjectID `bson:"_id,omitempty" json:"id"`
-	Email        string        `bson:"email" json:"email"`
+	Login        string        `bson:"login" json:"login"`
 	PasswordHash string        `bson:"password_hash" json:"-"`
 	QuotaBytes   int64         `bson:"quota_bytes" json:"quota_bytes"`
 	UsedBytes    int64         `bson:"used_bytes" json:"used_bytes"`
@@ -73,8 +73,12 @@ func Connect(ctx context.Context, uri, name string) (*DB, error) {
 
 func (d *DB) ensureIndexes(ctx context.Context) error {
 	if _, err := d.users.Indexes().CreateOne(ctx, mongodriver.IndexModel{
-		Keys: bson.D{{Key: "email", Value: 1}}, Options: options.Index().SetUnique(true),
+		Keys:    bson.D{{Key: "login", Value: 1}},
+		Options: options.Index().SetUnique(true).SetPartialFilterExpression(bson.M{"login": bson.M{"$type": "string"}}),
 	}); err != nil {
+		return err
+	}
+	if err := d.migrateUserLogins(ctx); err != nil {
 		return err
 	}
 	if _, err := d.files.Indexes().CreateMany(ctx, []mongodriver.IndexModel{
@@ -109,8 +113,8 @@ func (d *DB) createUserDocument(ctx context.Context, u *userDocument) error {
 	return nil
 }
 
-func (d *DB) userByEmailDocument(ctx context.Context, email string) (*userDocument, error) {
-	return findOne[userDocument](ctx, d.users, bson.M{"email": email})
+func (d *DB) userByLoginDocument(ctx context.Context, login string) (*userDocument, error) {
+	return findOne[userDocument](ctx, d.users, bson.M{"login": login})
 }
 
 func (d *DB) userByIDDocument(ctx context.Context, id bson.ObjectID) (*userDocument, error) {
@@ -280,7 +284,7 @@ func userModel(d *userDocument) *domain.User {
 	if d == nil {
 		return nil
 	}
-	return &domain.User{ID: d.ID.Hex(), Email: d.Email, PasswordHash: d.PasswordHash, QuotaBytes: d.QuotaBytes, UsedBytes: d.UsedBytes, CreatedAt: d.CreatedAt}
+	return &domain.User{ID: d.ID.Hex(), Login: d.Login, PasswordHash: d.PasswordHash, QuotaBytes: d.QuotaBytes, UsedBytes: d.UsedBytes, CreatedAt: d.CreatedAt}
 }
 func fileModel(d *fileDocument) *domain.File {
 	if d == nil {
@@ -293,15 +297,15 @@ func alertModel(d *alertDocument) domain.Alert {
 }
 
 func (d *DB) CreateUser(ctx context.Context, user *domain.User) error {
-	document := &userDocument{Email: user.Email, PasswordHash: user.PasswordHash, QuotaBytes: user.QuotaBytes, UsedBytes: user.UsedBytes}
+	document := &userDocument{Login: user.Login, PasswordHash: user.PasswordHash, QuotaBytes: user.QuotaBytes, UsedBytes: user.UsedBytes}
 	if err := d.createUserDocument(ctx, document); err != nil {
 		return err
 	}
 	*user = *userModel(document)
 	return nil
 }
-func (d *DB) UserByEmail(ctx context.Context, email string) (*domain.User, error) {
-	doc, err := d.userByEmailDocument(ctx, email)
+func (d *DB) UserByLogin(ctx context.Context, login string) (*domain.User, error) {
+	doc, err := d.userByLoginDocument(ctx, login)
 	return userModel(doc), err
 }
 func (d *DB) UserByID(ctx context.Context, id string) (*domain.User, error) {

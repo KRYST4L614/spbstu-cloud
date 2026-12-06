@@ -41,9 +41,9 @@ const (
 //
 // CloudStorage provides the application API. File transfers use bounded chunks.
 type CloudStorageClient interface {
-	// Register a user and issue a JWT. Password length is 8-72 UTF-8 bytes.
+	// Register a unique login (3-32 letters, digits, _, - or .) and issue a JWT. Password length is 8-72 UTF-8 bytes.
 	Register(ctx context.Context, in *RegisterRequest, opts ...grpc.CallOption) (*RegisterResponse, error)
-	// Log in with an email address and password.
+	// Log in with a unique login and password.
 	Login(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*LoginResponse, error)
 	// Get the authenticated user's profile and quota usage.
 	Me(ctx context.Context, in *MeRequest, opts ...grpc.CallOption) (*MeResponse, error)
@@ -249,9 +249,9 @@ func (c *cloudStorageClient) ReceiveStorageEvents(ctx context.Context, in *Recei
 //
 // CloudStorage provides the application API. File transfers use bounded chunks.
 type CloudStorageServer interface {
-	// Register a user and issue a JWT. Password length is 8-72 UTF-8 bytes.
+	// Register a unique login (3-32 letters, digits, _, - or .) and issue a JWT. Password length is 8-72 UTF-8 bytes.
 	Register(context.Context, *RegisterRequest) (*RegisterResponse, error)
-	// Log in with an email address and password.
+	// Log in with a unique login and password.
 	Login(context.Context, *LoginRequest) (*LoginResponse, error)
 	// Get the authenticated user's profile and quota usage.
 	Me(context.Context, *MeRequest) (*MeResponse, error)

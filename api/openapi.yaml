@@ -78,7 +78,7 @@ paths:
         - webhookToken: []
   /api/auth/login:
     post:
-      summary: Log in with an email address and password.
+      summary: Log in with a unique login and password.
       operationId: CloudStorage_Login
       responses:
         "200":
@@ -108,7 +108,7 @@ paths:
       security: []
   /api/auth/register:
     post:
-      summary: Register a user and issue a JWT. Password length is 8-72 UTF-8 bytes.
+      summary: Register a unique login (3-32 letters, digits, _, - or .) and issue a JWT. Password length is 8-72 UTF-8 bytes.
       operationId: CloudStorage_Register
       responses:
         "201":
@@ -700,8 +700,12 @@ definitions:
   v1Credentials:
     type: object
     properties:
-      email:
+      login:
         type: string
+        description: Unique login, case-insensitive. Letters, digits, _, - and . are allowed.
+        maxLength: 32
+        minLength: 3
+        pattern: ^[a-zA-Z0-9_.-]{3,32}$
       password:
         type: string
   v1DeleteFileResponse:
@@ -877,7 +881,7 @@ definitions:
     properties:
       id:
         type: string
-      email:
+      login:
         type: string
       quota_bytes:
         type: string

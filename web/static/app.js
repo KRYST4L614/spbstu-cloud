@@ -95,14 +95,14 @@ async function submitAuth(e) {
   e.preventDefault();
   clearAuthError();
   const form = new FormData(e.target);
-  const email = String(form.get('email')).trim();
+  const login = String(form.get('login')).trim().toLowerCase();
   const password = String(form.get('password'));
-  if (!email) {
-    showAuthError('Enter your email address.', ['email']);
+  if (!login) {
+    showAuthError('Enter your login.', ['login']);
     return;
   }
-  if ($('#auth-form input[name="email"]').validity.typeMismatch) {
-    showAuthError('Enter a valid email address.', ['email']);
+  if (!/^[a-z0-9_.-]{3,32}$/.test(login)) {
+    showAuthError('Login must be 3-32 characters: letters, digits, _, - or .', ['login']);
     return;
   }
   if (!password) {
@@ -121,15 +121,15 @@ async function submitAuth(e) {
   try {
     const res = await api(`/api/auth/${state.authMode}`, {
       method: 'POST',
-      json: { email, password },
+      json: { login, password },
     });
     state.token = res.token;
     localStorage.setItem('token', res.token);
     e.target.reset();
   } catch (err) {
     let fields = [];
-    if (state.authMode === 'login' && err.status === 401) fields = ['email', 'password'];
-    else if (err.status === 409 || (err.status === 400 && /email/i.test(err.message))) fields = ['email'];
+    if (state.authMode === 'login' && err.status === 401) fields = ['login', 'password'];
+    else if (err.status === 409 || (err.status === 400 && /login/i.test(err.message))) fields = ['login'];
     else if (err.status === 400 && /password/i.test(err.message)) fields = ['password'];
     showAuthError(err.message, fields);
     return;
@@ -165,8 +165,8 @@ async function showApp() {
 
 async function refreshUser() {
   state.user = await api('/api/me');
-  const { email, used_bytes: used, quota_bytes: quota } = state.user;
-  $('#user-email').textContent = email;
+  const { login, used_bytes: used, quota_bytes: quota } = state.user;
+  $('#user-login').textContent = login;
   const pct = quota ? Math.min(100, (used / quota) * 100) : 0;
   $('#usage-fill').style.width = `${pct}%`;
   $('#usage-fill').className = pct > 90 ? 'danger' : pct > 75 ? 'warn' : '';

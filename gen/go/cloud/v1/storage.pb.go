@@ -27,7 +27,7 @@ const (
 
 type Credentials struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	Login         string                 `protobuf:"bytes,1,opt,name=login,proto3" json:"login,omitempty"`
 	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -63,9 +63,9 @@ func (*Credentials) Descriptor() ([]byte, []int) {
 	return file_cloud_v1_storage_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Credentials) GetEmail() string {
+func (x *Credentials) GetLogin() string {
 	if x != nil {
-		return x.Email
+		return x.Login
 	}
 	return ""
 }
@@ -80,7 +80,7 @@ func (x *Credentials) GetPassword() string {
 type User struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Email         string                 `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
+	Login         string                 `protobuf:"bytes,2,opt,name=login,proto3" json:"login,omitempty"`
 	QuotaBytes    int64                  `protobuf:"varint,3,opt,name=quota_bytes,json=quotaBytes,proto3" json:"quota_bytes,omitempty"`
 	UsedBytes     int64                  `protobuf:"varint,4,opt,name=used_bytes,json=usedBytes,proto3" json:"used_bytes,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
@@ -125,9 +125,9 @@ func (x *User) GetId() string {
 	return ""
 }
 
-func (x *User) GetEmail() string {
+func (x *User) GetLogin() string {
 	if x != nil {
-		return x.Email
+		return x.Login
 	}
 	return ""
 }
@@ -2180,13 +2180,13 @@ var File_cloud_v1_storage_proto protoreflect.FileDescriptor
 
 const file_cloud_v1_storage_proto_rawDesc = "" +
 	"\n" +
-	"\x16cloud/v1/storage.proto\x12\bcloud.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x19google/api/httpbody.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a.protoc-gen-openapiv2/options/annotations.proto\"?\n" +
-	"\vCredentials\x12\x14\n" +
-	"\x05email\x18\x01 \x01(\tR\x05email\x12\x1a\n" +
+	"\x16cloud/v1/storage.proto\x12\bcloud.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x19google/api/httpbody.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a.protoc-gen-openapiv2/options/annotations.proto\"\xad\x01\n" +
+	"\vCredentials\x12\x81\x01\n" +
+	"\x05login\x18\x01 \x01(\tBk\x92Ah2HUnique login, case-insensitive. Letters, digits, _, - and . are allowed.x \x80\x01\x03\x8a\x01\x16^[a-zA-Z0-9_.-]{3,32}$R\x05login\x12\x1a\n" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\"\xa7\x01\n" +
 	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
-	"\x05email\x18\x02 \x01(\tR\x05email\x12\x1f\n" +
+	"\x05login\x18\x02 \x01(\tR\x05login\x12\x1f\n" +
 	"\vquota_bytes\x18\x03 \x01(\x03R\n" +
 	"quotaBytes\x12\x1d\n" +
 	"\n" +

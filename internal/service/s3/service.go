@@ -11,7 +11,7 @@ import (
 
 type Repository interface {
 	CreateUser(context.Context, *domain.User) error
-	UserByEmail(context.Context, string) (*domain.User, error)
+	UserByLogin(context.Context, string) (*domain.User, error)
 	UserByID(context.Context, string) (*domain.User, error)
 	ReserveSpace(context.Context, string, int64) error
 	ReleaseSpace(context.Context, string, int64) error

@@ -4,8 +4,6 @@ import (
 	"context"
 	"encoding/hex"
 	"errors"
-	"net/mail"
-	"strings"
 
 	"cloud/internal/domain"
 	"cloud/internal/metrics"
@@ -13,10 +11,9 @@ import (
 )
 
 func (s *Service) Register(ctx context.Context, credentials domain.Credentials) (*domain.Session, error) {
-	email := strings.ToLower(strings.TrimSpace(credentials.Email))
-	address, err := mail.ParseAddress(email)
-	if err != nil || address.Address != email {
-		return nil, invalid("Invalid email")
+	login, ok := domain.NormalizeLogin(credentials.Login)
+	if !ok {
+		return nil, invalid("Login must be 3-32 characters: letters, digits, _, - or .")
 	}
 	if len(credentials.Password) < 8 || len(credentials.Password) > 72 {
 		return nil, invalid("Password must be 8-72 bytes long")
@@ -25,7 +22,7 @@ func (s *Service) Register(ctx context.Context, credentials domain.Credentials) 
 	if err != nil {
 		return nil, err
 	}
-	user := &domain.User{Email: email, PasswordHash: hash, QuotaBytes: s.cfg.UserQuotaBytes}
+	user := &domain.User{Login: login, PasswordHash: hash, QuotaBytes: s.cfg.UserQuotaBytes}
 	if err = s.db.CreateUser(ctx, user); err != nil {
 		metrics.AuthEvents.WithLabelValues("register", "error").Inc()
 		return nil, err
@@ -35,13 +32,18 @@ func (s *Service) Register(ctx context.Context, credentials domain.Credentials) 
 }
 
 func (s *Service) Login(ctx context.Context, credentials domain.Credentials) (*domain.Session, error) {
-	user, err := s.db.UserByEmail(ctx, strings.ToLower(strings.TrimSpace(credentials.Email)))
+	login, ok := domain.NormalizeLogin(credentials.Login)
+	if !ok {
+		metrics.AuthEvents.WithLabelValues("login", "fail").Inc()
+		return nil, &domain.Error{Kind: domain.ErrUnauthenticated, Message: "Invalid login or password"}
+	}
+	user, err := s.db.UserByLogin(ctx, login)
 	if err != nil && !errors.Is(err, domain.ErrNotFound) {
 		return nil, err
 	}
 	if user == nil || !auth.CheckPassword(user.PasswordHash, credentials.Password) {
 		metrics.AuthEvents.WithLabelValues("login", "fail").Inc()
-		return nil, &domain.Error{Kind: domain.ErrUnauthenticated, Message: "Invalid email or password"}
+		return nil, &domain.Error{Kind: domain.ErrUnauthenticated, Message: "Invalid login or password"}
 	}
 	metrics.AuthEvents.WithLabelValues("login", "ok").Inc()
 	return s.session(user)

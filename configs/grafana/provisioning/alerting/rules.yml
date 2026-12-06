@@ -1,8 +1,10 @@
 apiVersion: 1
-# Quota warnings are now computed per user by the backend. Remove the old global rule.
+# Remove retired rules from existing Grafana installations as well.
 deleteRules:
 - orgId: 1
   uid: storage-usage-high
+- orgId: 1
+  uid: login-bruteforce
 # Evaluate Prometheus queries in Grafana and deliver alerts through the contact point.
 groups:
 - orgId: 1
@@ -227,39 +229,3 @@ groups:
     annotations:
       summary: Object storage operation errors
       description: More than 5 failed put/get/delete operations in VersityGW in the last 5 minutes.
-  # Detect more than 20 failed logins in five minutes; this rule does not block requests.
-  - uid: login-bruteforce
-    title: LoginBruteforce
-    condition: C
-    data:
-    - refId: A
-      relativeTimeRange:
-        from: 600
-        to: 0
-      datasourceUid: prometheus
-      model:
-        refId: A
-        expr: sum(increase(cloud_auth_events_total{event="login",result="fail"}[5m])) or vector(0)
-        instant: true
-        range: false
-        intervalMs: 1000
-        maxDataPoints: 43200
-    - refId: C
-      datasourceUid: __expr__
-      model:
-        refId: C
-        type: threshold
-        expression: A
-        conditions:
-        - evaluator:
-            type: gt
-            params:
-            - 20
-    noDataState: OK
-    execErrState: Error
-    for: 0s
-    labels:
-      severity: warning
-    annotations:
-      summary: Possible password brute-force attempt
-      description: More than 20 failed login attempts in the last 5 minutes.

@@ -45,7 +45,7 @@ option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
 
 // CloudStorage provides the application API. File transfers use bounded chunks.
 service CloudStorage {
-  // Register a user and issue a JWT. Password length is 8-72 UTF-8 bytes.
+  // Register a unique login (3-32 letters, digits, _, - or .) and issue a JWT. Password length is 8-72 UTF-8 bytes.
   rpc Register(RegisterRequest) returns (RegisterResponse) {
     option (google.api.http) = { post: "/api/auth/register" body: "credentials" response_body: "session" };
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
@@ -55,7 +55,7 @@ service CloudStorage {
     };
   }
 
-  // Log in with an email address and password.
+  // Log in with a unique login and password.
   rpc Login(LoginRequest) returns (LoginResponse) {
     option (google.api.http) = { post: "/api/auth/login" body: "credentials" response_body: "session" };
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
@@ -174,11 +174,19 @@ service CloudStorage {
   }
 }
 
-message Credentials { string email = 1; string password = 2; }
+message Credentials {
+  string login = 1 [(grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+    description: "Unique login, case-insensitive. Letters, digits, _, - and . are allowed."
+    min_length: 3
+    max_length: 32
+    pattern: "^[a-zA-Z0-9_.-]{3,32}$"
+  }];
+  string password = 2;
+}
 
 message User {
   string id = 1;
-  string email = 2;
+  string login = 2;
   int64 quota_bytes = 3;
   int64 used_bytes = 4;
   google.protobuf.Timestamp created_at = 5;
