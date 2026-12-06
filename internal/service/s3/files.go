@@ -7,7 +7,7 @@ import (
 	"errors"
 	"io"
 	"mime"
-	"path/filepath"
+	"path"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -52,7 +52,7 @@ func (s *Service) Upload(ctx context.Context, owner string, upload domain.Upload
 	if upload.Body == nil {
 		return nil, invalid("File body is required")
 	}
-	contentType := mime.TypeByExtension(strings.ToLower(filepath.Ext(name)))
+	contentType := mime.TypeByExtension(strings.ToLower(path.Ext(name)))
 	if contentType == "" {
 		contentType = "application/octet-stream"
 	}
@@ -204,7 +204,7 @@ func (s *Service) cleanupObject(key string) {
 }
 
 func cleanName(name string) (string, bool) {
-	name = strings.TrimSpace(filepath.Base(strings.ReplaceAll(name, "\\", "/")))
+	name = strings.TrimSpace(path.Base(strings.ReplaceAll(name, "\\", "/")))
 	if name == "" || name == "." || name == "/" || len(name) > 255 || !utf8.ValidString(name) || strings.ContainsAny(name, "\x00\r\n") {
 		return "", false
 	}

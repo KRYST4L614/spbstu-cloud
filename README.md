@@ -3,29 +3,26 @@
 Облачное файловое хранилище на Go с **gRPC API** и **grpc-gateway** для HTTP/JSON.
 Файлы хранятся в S3-совместимом VersityGW, пользователи, метаданные и оповещения —
 в MongoDB. gRPC-сервер и HTTP gateway работают в одном backend-процессе.
+Файлы интерфейса встроены в приложение и раздаются бэкендом;
+nginx и отдельные контейнеры frontend / Swagger UI не нужны.
 
 ## Архитектура
 
-```mermaid
-flowchart LR
-    Browser[Browser] --> Nginx[nginx :8080]
-    Nginx --> Gateway[HTTP gateway :8000]
-    Gateway -->|Generated JSON and HttpBody routes| GRPC[gRPC :9000]
-    Gateway -->|Multipart upload adapter| GRPC
-    Client[Native gRPC client] --> GRPC
-    GRPC --> Service[Business service / domain models]
-    Service --> Mongo[(MongoDB)]
-    Service --> S3[VersityGW / S3]
-    Grafana[Grafana Alerting] -->|Generated HTTP route| Gateway
-    S3 -->|Generated internal event route| Gateway
-```
+Система состоит из пяти логических компонентов: фронтенда, бэкенда, БД,
+объектного хранилища и системы алёртинга. Бэкенд раздаёт фронтенд.
+StatsD exporter, Prometheus и Grafana входят в систему алёртинга.
+
+![Пять компонентов Cloud Storage](reports/diagrams/architecture.svg)
+
+[Исходник Mermaid](reports/diagrams/architecture.mmd) и
+[инструкция по пересборке схемы и отчёта](reports/diagrams/README.md).
 
 ## Запуск
 
 ```bash
 cp .env.example .env
 # Set your own credentials and secrets in .env.
-docker compose up -d --build
+docker compose up -d --build --remove-orphans
 ```
 
 | Компонент | Адрес на Docker-хосте |
@@ -91,13 +88,13 @@ internal/repo/mongo/      MongoDB: BSON-документы и преобразо
 internal/repo/s3/         потоковый S3-адаптер
 internal/metrics/         HTTP/gRPC, S3 и прикладные метрики
 scripts/                  генерация API и Swagger
-web/                      frontend и nginx
+web/                      встроенные frontend / Swagger UI
 configs/                  Prometheus и provisioning Grafana
 ```
 
 Интерфейсы gRPC генерируются из контракта. Интерфейсы репозитория и хранилища
 объявлены рядом с потребляющим их сервисом, отдельного `dependencies.go` нет.
-Новые тесты при миграции не добавлялись.
+Автоматические тесты удалены по запросу; добавляются только по явной просьбе.
 
 ## Возможности
 
@@ -111,7 +108,7 @@ configs/                  Prometheus и provisioning Grafana
 
 ## HTTP и gRPC
 
-Пути браузерного API сохранены. Защищённые HTTP-запросы передают
+Пути HTTP API сохранены. Защищённые HTTP-запросы передают
 `Authorization: Bearer <token>`. Для обычных ссылок скачивания допускается
 `access_token` в query string. Публичные ссылки используют собственный `share_token`.
 
@@ -133,8 +130,11 @@ configs/                  Prometheus и provisioning Grafana
 | POST `/internal/s3-events?token=` | ReceiveStorageEvents | Generated внутренний webhook S3 |
 
 `/healthz`, `/readyz`, `/metrics` и `/api/openapi.yaml` — служебные HTTP-обработчики.
-nginx проксирует только `/api/` и `/swagger/`; `/internal/s3-events` доступен только
-на backend внутри Docker-сети.
+Go HTTP-сервер раздаёт `/`, `/app.js`, `/style.css` и `/swagger/`;
+неизвестные пути возвращают 404. Статика не требует доступа к рабочему каталогу
+или внешнему CDN; после её изменения нужен новый бинарник / образ backend.
+HTTP-порт backend опубликован напрямую: `/healthz`, `/readyz`, `/metrics` и
+`/internal/s3-events` также доступны на нём. S3 webhook защищён `S3_EVENT_TOKEN`.
 
 Обычные сообщения сериализуются по protobuf JSON mapping: имена полей сохранены
 в `snake_case`, значения `int64` (размеры и квоты) передаются **десятичными строками**,
@@ -165,7 +165,7 @@ Range-запросы, возобновляемая загрузка и верс�
 ```bash
 make lint  # Проверка Go-кода и форматирования
 make fmt   # Форматирование gofmt и goimports
-make test  # Go-тесты всех пакетов
+go build ./...  # Проверка сборки всех пакетов
 ```
 
 При первом запуске Make устанавливает golangci-lint v2.15.0 в `.bin/` внутри
@@ -196,7 +196,7 @@ make generate-all
 
 ## Данные и синхронизация
 
-Коллекции MongoDB: `users`, `files`, `alerts`. Байты файла лежат в бакете
+MongoDB хранит учётные записи, метаданные файлов и оповещения. Байты файла лежат в бакете
 `S3_BUCKET` с ключом `users/<userID>/<fileID>`. Переименование меняет только
 метаданные. Тома `mongo-data` и `s3-data` сохраняются при пересоздании контейнеров;
 `docker compose down -v` удалит их.
@@ -236,8 +236,12 @@ Grafana повторила доставку. Telegram/email/Slack по умол�
 Команда `make ci` запускает локальные GitLab и Runner в Docker, создаёт приватный
 проект `root/cloud` и отправляет в его ветку `main` текущий коммит. Незакоммиченные
 изменения остаются локально; теги автоматически не отправляются.
-Pipeline `.gitlab-ci.yml` проверяет код, собирает образы на Runner и передаёт
+Pipeline `.gitlab-ci.yml` запускает линтер, собирает единый образ приложения на Runner и передаёт
 готовый релиз по SSH.
+
+Compose содержит 6 сервисов: backend, mongo, versitygw, statsd-exporter, prometheus
+и grafana. При обновлении `--remove-orphans` удаляет прежние контейнеры frontend и
+swagger-ui, чтобы освободить порт 8080. Release содержит только `BACKEND_IMAGE`.
 
 GitLab: <http://127.0.0.1:9080/root/cloud>. При повторном `make ci` используются
 существующие проект и Runner; новые коммиты отправляются без force push.

@@ -6,9 +6,9 @@
 release
 release.tgz
 deployments/gitlab
-# Frontend and monitoring files are not used by the backend image.
-web
+# Monitoring configuration and reports are not used by the backend image.
 configs
+reports
 # Exclude documentation and local environment secrets.
 *.md
 .env

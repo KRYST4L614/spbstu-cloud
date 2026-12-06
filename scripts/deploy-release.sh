@@ -18,12 +18,12 @@ compose() {
 
 diagnostics() {
   compose ps || true
-  compose logs --tail 100 backend frontend versitygw || true
+  compose logs --tail 100 backend versitygw || true
 }
 
 compose config --quiet
 docker load --input "$release_dir/images.tar"
-if ! compose up -d --no-build --pull missing --wait --wait-timeout 180; then
+if ! compose up -d --no-build --pull missing --remove-orphans --wait --wait-timeout 180; then
   diagnostics
   exit 1
 fi
@@ -41,6 +41,6 @@ if [[ "$ready" != 1 ]]; then
   echo 'Backend dependencies did not become ready' >&2
   exit 1
 fi
-compose exec -T frontend wget -qO- http://127.0.0.1/ >/dev/null
+compose exec -T backend wget -qO- http://127.0.0.1:8000/ >/dev/null
 ln -sfn "$release_dir" "$deploy_root/current"
 echo "Deployment successful: $release_dir"

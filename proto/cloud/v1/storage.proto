@@ -168,7 +168,7 @@ service CloudStorage {
     option (google.api.http) = { post: "/internal/s3-events" body: "notification" };
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
       security: { security_requirement: { key: "eventToken" value: {} } }
-      description: "Internal VersityGW webhook. Not exposed through nginx."
+      description: "VersityGW webhook protected by the S3 event token."
       responses: { key: "200" value: { description: "Storage event received" schema: { json_schema: { ref: ".cloud.v1.ReceiveStorageEventsResponse" } } } }
     };
   }

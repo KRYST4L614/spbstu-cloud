@@ -24,6 +24,7 @@ import (
 	apispec "cloud/api"
 	cloudv1 "cloud/gen/go/cloud/v1"
 	"cloud/internal/metrics"
+	"cloud/web"
 )
 
 var gatewayJSON = runtime.JSONPb{MarshalOptions: protojson.MarshalOptions{UseProtoNames: true, EmitUnpopulated: true}, UnmarshalOptions: protojson.UnmarshalOptions{DiscardUnknown: false}}
@@ -108,6 +109,7 @@ func newHandler(ctx context.Context, connection *grpc.ClientConn, ready http.Han
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("ok")) })
 	mux.HandleFunc("GET /readyz", ready)
 	mux.Handle("GET /metrics", promhttp.Handler())
+	mux.Handle("/", web.Handler())
 	return instrument(log, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" && r.URL.Path != "/api/files" && r.URL.Path != "/api/alerts/webhook" && r.URL.Path != "/internal/s3-events" {
 			r.Body = http.MaxBytesReader(w, r.Body, 1<<20)

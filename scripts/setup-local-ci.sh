@@ -72,6 +72,10 @@ case "$1" in
 esac
 ASKPASS
 chmod 700 "$bootstrap_dir/askpass"
+askpass_path="$bootstrap_dir/askpass"
+if command -v cygpath >/dev/null 2>&1; then
+  askpass_path=$(cygpath -w "$askpass_path")
+fi
 address=$(compose port gitlab 9080)
 case "$address" in
   0.0.0.0:*) address="127.0.0.1:${address##*:}" ;;
@@ -81,7 +85,7 @@ if [ -n "$(git status --porcelain)" ]; then
   echo 'Uncommitted changes stay local; importing the current commit only.'
 fi
 echo 'Importing HEAD into root/cloud:main (without tags)...'
-CLOUD_BOOTSTRAP_PAT="$pat" GIT_ASKPASS="$bootstrap_dir/askpass" GIT_TERMINAL_PROMPT=0 \
+CLOUD_BOOTSTRAP_PAT="$pat" GIT_ASKPASS="$askpass_path" GIT_TERMINAL_PROMPT=0 \
   git -c credential.helper= -c http.proxy= push --no-follow-tags \
     "http://oauth2@$address/root/cloud.git" HEAD:refs/heads/main
 

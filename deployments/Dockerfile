@@ -9,6 +9,7 @@ COPY internal ./internal
 COPY pkg ./pkg
 COPY api ./api
 COPY gen ./gen
+COPY web ./web
 # Build a standalone binary without CGO and strip debug information.
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/backend ./cmd/server
 

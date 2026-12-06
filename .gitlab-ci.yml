@@ -4,7 +4,7 @@ workflow:
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
     - when: never
 
-stages: [test, lint, deploy]
+stages: [lint, deploy]
 
 default:
   tags: [cloud-docker]
@@ -19,12 +19,6 @@ default:
     paths:
       - .cache/
       - .bin/
-
-test:
-  extends: .go
-  stage: test
-  script:
-    - make test
 
 lint:
   extends: .go
