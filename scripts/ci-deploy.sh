@@ -18,8 +18,6 @@ cp "$SSH_PRIVATE_KEY" "$ssh_dir/key"
 cp "$SSH_KNOWN_HOSTS" "$ssh_dir/known_hosts"
 chmod 600 "$ssh_dir/key" "$ssh_dir/known_hosts"
 
-# Only the outbound SSH connection is needed; the VPS never contacts GitLab.
-# A fresh directory avoids retaining files deleted in a newer Git revision.
 ssh -p "$deploy_port" -i "$ssh_dir/key" \
   -o BatchMode=yes -o StrictHostKeyChecking=yes \
   -o "UserKnownHostsFile=$ssh_dir/known_hosts" \

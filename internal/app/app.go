@@ -74,7 +74,7 @@ func (a *App) Stop() {
 	a.stop.Do(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cancel()
-		// Drain gateway requests before closing their gRPC upstream and dependencies.
+
 		a.HTTPServer.Stop(ctx)
 		a.GRPCServer.Stop(ctx)
 		a.cancel()

@@ -7,6 +7,9 @@ services:
     restart: unless-stopped
     shm_size: 256m
     environment:
+      DEPLOY_HOST: ${DEPLOY_HOST:-}
+      DEPLOY_USER: ${DEPLOY_USER:-}
+      DEPLOY_PORT: ${DEPLOY_PORT:-}
       GITLAB_OMNIBUS_CONFIG: |
         external_url 'http://gitlab.lan:9080'
         gitlab_rails['gitlab_shell_ssh_port'] = 2222

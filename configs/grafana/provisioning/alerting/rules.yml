@@ -1,19 +1,15 @@
 apiVersion: 1
-# Remove retired rules from existing Grafana installations as well.
 deleteRules:
 - orgId: 1
   uid: storage-usage-high
 - orgId: 1
   uid: login-bruteforce
-# Evaluate Prometheus queries in Grafana and deliver alerts through the contact point.
 groups:
 - orgId: 1
   name: cloud-storage
   folder: Cloud Storage
   interval: 20s
-  # Query A feeds threshold C; "for" specifies how long the condition must persist.
   rules:
-  # Fire when scraping the backend fails or its series disappears.
   - uid: backend-down
     title: BackendDown
     condition: C
@@ -49,7 +45,6 @@ groups:
     annotations:
       summary: Backend is unavailable
       description: Prometheus has been unable to scrape backend metrics (job=backend) for more than 30 seconds.
-  # Detect S3 unavailability using the backend's bucket check.
   - uid: object-storage-down
     title: ObjectStorageDown
     condition: C
@@ -85,7 +80,6 @@ groups:
     annotations:
       summary: VersityGW object storage is unavailable
       description: The backend cannot access the S3 bucket in VersityGW.
-  # Detect MongoDB unavailability using the backend's database ping.
   - uid: mongodb-down
     title: MongoDBDown
     condition: C
@@ -121,7 +115,6 @@ groups:
     annotations:
       summary: MongoDB is unavailable
       description: The backend cannot ping MongoDB.
-  # Warn when more than 5% of HTTP responses are 5xx over five minutes.
   - uid: high-error-rate
     title: HighErrorRate
     condition: C
@@ -157,7 +150,6 @@ groups:
     annotations:
       summary: HTTP 5xx error rate exceeds 5%
       description: More than 5% of API requests in the last 5 minutes returned a server error.
-  # Exclude file transfers: measure p95 latency for auth, profile, and alert endpoints.
   - uid: high-latency
     title: HighApiLatency
     condition: C
@@ -193,7 +185,6 @@ groups:
     annotations:
       summary: API p95 latency exceeds 1 second
       description: The 95th percentile response time for service API endpoints exceeds 1 second.
-  # Count failed S3 put/get/delete operations over the last five minutes.
   - uid: storage-errors
     title: StorageOperationErrors
     condition: C

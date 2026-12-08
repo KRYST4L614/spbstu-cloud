@@ -1,4 +1,3 @@
-# Exclude local metadata from the backend build context.
 .idea
 .git
 .bin
@@ -6,9 +5,7 @@
 release
 release.tgz
 deployments/gitlab
-# Monitoring configuration and reports are not used by the backend image.
 configs
 reports
-# Exclude documentation and local environment secrets.
 *.md
 .env

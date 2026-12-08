@@ -2,7 +2,6 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# Generated files are committed; these tools are only needed after editing the API contract.
 command -v protoc >/dev/null
 tools_dir=$(mktemp -d)
 trap 'rm -rf "$tools_dir"' EXIT
@@ -21,7 +20,6 @@ mkdir -p gen/go
 protoc_include=${PROTOC_INCLUDE:-$(dirname "$(command -v protoc)")/../include}
 include_args=()
 if [[ -f "$protoc_include/google/protobuf/descriptor.proto" ]]; then
-  # Native protoc can misread a non-ASCII installation path on Windows.
   mkdir -p "$tools_dir/include/google"
   cp -R "$protoc_include/google/protobuf" "$tools_dir/include/google/"
   include_args=(-I "$tools_dir/include")
@@ -34,7 +32,6 @@ protoc -I proto "${include_args[@]}" \
   --openapiv2_opt=allow_merge=true,merge_file_name=openapi,json_names_for_fields=false,output_format=yaml,disable_default_errors=true,disable_default_responses=true \
   proto/cloud/v1/storage.proto
 
-# Merge only HTTP adapter descriptions and schema shapes unsupported by proto options.
 yq eval-all '. as $document ireduce ({}; . * $document)' \
   "$tools_dir/openapi.swagger.yaml" api/http.yaml > "$tools_dir/openapi.yaml"
 mv "$tools_dir/openapi.yaml" api/openapi.yaml

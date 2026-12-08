@@ -38,7 +38,6 @@ deploy:
     - if: '$CI_COMMIT_TAG'
   image: docker:29.9.3-cli
   variables:
-    # Runner and VPS must support the same platform; change for an ARM VPS.
     BUILD_PLATFORM: linux/amd64
   resource_group: production
   environment:

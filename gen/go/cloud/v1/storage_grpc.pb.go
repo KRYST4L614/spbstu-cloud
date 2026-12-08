@@ -38,39 +38,20 @@ const (
 // CloudStorageClient is the client API for CloudStorage service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-//
-// CloudStorage provides the application API. File transfers use bounded chunks.
 type CloudStorageClient interface {
-	// Register a unique login (3-32 letters, digits, _, - or .) and issue a JWT. Password length is 8-72 UTF-8 bytes.
 	Register(ctx context.Context, in *RegisterRequest, opts ...grpc.CallOption) (*RegisterResponse, error)
-	// Log in with a unique login and password.
 	Login(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*LoginResponse, error)
-	// Get the authenticated user's profile and quota usage.
 	Me(ctx context.Context, in *MeRequest, opts ...grpc.CallOption) (*MeResponse, error)
-	// List up to 1000 owned files, newest first. q is a case-insensitive name search.
 	ListFiles(ctx context.Context, in *ListFilesRequest, opts ...grpc.CallOption) (*ListFilesResponse, error)
-	// Send metadata first, followed by data chunks of at most 64 KiB.
-	// HTTP clients use the multipart adapter at POST /api/files, field "file".
 	UploadFile(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[UploadFileRequest, UploadFileResponse], error)
-	// Stream raw file bytes with the stored content type. JWT required.
 	DownloadFile(ctx context.Context, in *DownloadFileRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[DownloadFileResponse], error)
-	// Download raw file bytes using a public share token without a JWT.
 	PublicDownload(ctx context.Context, in *PublicDownloadRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[PublicDownloadResponse], error)
-	// Change only the display name, leaving the S3 object key unchanged.
 	RenameFile(ctx context.Context, in *RenameFileRequest, opts ...grpc.CallOption) (*RenameFileResponse, error)
-	// Delete an owned object, its metadata, and release the user's quota.
 	DeleteFile(ctx context.Context, in *DeleteFileRequest, opts ...grpc.CallOption) (*DeleteFileResponse, error)
-	// Create a public link or return the existing link.
 	ShareFile(ctx context.Context, in *ShareFileRequest, opts ...grpc.CallOption) (*ShareFileResponse, error)
-	// Revoke public access to an owned file.
 	UnshareFile(ctx context.Context, in *UnshareFileRequest, opts ...grpc.CallOption) (*UnshareFileResponse, error)
-	// List personal alerts, including a live warning when the user's quota is at least 80% full.
 	ListAlerts(ctx context.Context, in *ListAlertsRequest, opts ...grpc.CallOption) (*ListAlertsResponse, error)
-	// Authenticate with ALERT_WEBHOOK_TOKEN instead of a user JWT.
-	// The HTTP adapter accepts Grafana's native webhook payload.
 	ReceiveAlerts(ctx context.Context, in *ReceiveAlertsRequest, opts ...grpc.CallOption) (*ReceiveAlertsResponse, error)
-	// Authenticate with S3_EVENT_TOKEN instead of a user JWT.
-	// The private HTTP adapter accepts native VersityGW S3 events.
 	ReceiveStorageEvents(ctx context.Context, in *ReceiveStorageEventsRequest, opts ...grpc.CallOption) (*ReceiveStorageEventsResponse, error)
 }
 
@@ -246,39 +227,20 @@ func (c *cloudStorageClient) ReceiveStorageEvents(ctx context.Context, in *Recei
 // CloudStorageServer is the server API for CloudStorage service.
 // All implementations must embed UnimplementedCloudStorageServer
 // for forward compatibility.
-//
-// CloudStorage provides the application API. File transfers use bounded chunks.
 type CloudStorageServer interface {
-	// Register a unique login (3-32 letters, digits, _, - or .) and issue a JWT. Password length is 8-72 UTF-8 bytes.
 	Register(context.Context, *RegisterRequest) (*RegisterResponse, error)
-	// Log in with a unique login and password.
 	Login(context.Context, *LoginRequest) (*LoginResponse, error)
-	// Get the authenticated user's profile and quota usage.
 	Me(context.Context, *MeRequest) (*MeResponse, error)
-	// List up to 1000 owned files, newest first. q is a case-insensitive name search.
 	ListFiles(context.Context, *ListFilesRequest) (*ListFilesResponse, error)
-	// Send metadata first, followed by data chunks of at most 64 KiB.
-	// HTTP clients use the multipart adapter at POST /api/files, field "file".
 	UploadFile(grpc.ClientStreamingServer[UploadFileRequest, UploadFileResponse]) error
-	// Stream raw file bytes with the stored content type. JWT required.
 	DownloadFile(*DownloadFileRequest, grpc.ServerStreamingServer[DownloadFileResponse]) error
-	// Download raw file bytes using a public share token without a JWT.
 	PublicDownload(*PublicDownloadRequest, grpc.ServerStreamingServer[PublicDownloadResponse]) error
-	// Change only the display name, leaving the S3 object key unchanged.
 	RenameFile(context.Context, *RenameFileRequest) (*RenameFileResponse, error)
-	// Delete an owned object, its metadata, and release the user's quota.
 	DeleteFile(context.Context, *DeleteFileRequest) (*DeleteFileResponse, error)
-	// Create a public link or return the existing link.
 	ShareFile(context.Context, *ShareFileRequest) (*ShareFileResponse, error)
-	// Revoke public access to an owned file.
 	UnshareFile(context.Context, *UnshareFileRequest) (*UnshareFileResponse, error)
-	// List personal alerts, including a live warning when the user's quota is at least 80% full.
 	ListAlerts(context.Context, *ListAlertsRequest) (*ListAlertsResponse, error)
-	// Authenticate with ALERT_WEBHOOK_TOKEN instead of a user JWT.
-	// The HTTP adapter accepts Grafana's native webhook payload.
 	ReceiveAlerts(context.Context, *ReceiveAlertsRequest) (*ReceiveAlertsResponse, error)
-	// Authenticate with S3_EVENT_TOKEN instead of a user JWT.
-	// The private HTTP adapter accepts native VersityGW S3 events.
 	ReceiveStorageEvents(context.Context, *ReceiveStorageEventsRequest) (*ReceiveStorageEventsResponse, error)
 	mustEmbedUnimplementedCloudStorageServer()
 }

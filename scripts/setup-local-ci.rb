@@ -1,4 +1,3 @@
-# Runs inside the local GitLab container through gitlab-rails runner.
 require 'json'
 require 'net/http'
 
@@ -34,11 +33,20 @@ begin
     api.call('post', "/projects/#{id}/protected_tags", { name: '*', create_access_level: 40 })
   end
 
-  variables = api.call('get', "/projects/#{id}/variables").map { |v| v['key'] }
-  { 'DEPLOY_HOST' => 'VPS_IP', 'DEPLOY_USER' => 'VPS_USER' }.each do |key, value|
-    next if variables.include?(key)
+  variables = api.call('get', "/projects/#{id}/variables")
+  { 'DEPLOY_HOST' => 'VPS_IP', 'DEPLOY_USER' => 'VPS_USER', 'DEPLOY_PORT' => '22' }.each do |key, fallback|
+    configured = ENV.fetch(key, '').strip
+    variable = variables.find { |v| v['key'] == key && v['environment_scope'] == '*' }
+    # Empty config preserves values set in the UI. Explicit config also updates existing variables.
+    next if configured.empty? && variable
 
-    api.call('post', "/projects/#{id}/variables", { key: key, value: value, protected: true })
+    value = configured.empty? ? fallback : configured
+    data = { value: value, protected: true }
+    if variable
+      api.call('put', "/projects/#{id}/variables/#{key}?filter[environment_scope]=*", data)
+    else
+      api.call('post', "/projects/#{id}/variables", data.merge(key: key, environment_scope: '*'))
+    end
   end
 
   runner = api.call('get', "/projects/#{id}/runners").find { |r| r['description'] == 'local-cloud-docker' }
@@ -52,7 +60,6 @@ begin
     runner_token = runner.fetch('token')
   end
 
-  # stdout is redirected to a temporary file with mode 600, never printed.
   puts "CLOUD_PAT=#{token.token}"
   puts "CLOUD_RUNNER_TOKEN=#{runner_token}"
   puts "CLOUD_PROJECT_ID=#{id}"

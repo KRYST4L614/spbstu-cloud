@@ -21,7 +21,7 @@ func (s *Service) ListAlerts(ctx context.Context, owner string) ([]domain.Alert,
 		return nil, err
 	}
 	alerts := make([]domain.Alert, 0, len(stored)+1)
-	// ceil(80% * quota), without rounding down or overflowing int64.
+
 	if user.QuotaBytes > 0 && user.UsedBytes >= user.QuotaBytes-user.QuotaBytes/5 {
 		id := "storage-usage-high:" + owner
 		alerts = append(alerts, domain.Alert{
@@ -34,7 +34,7 @@ func (s *Service) ListAlerts(ctx context.Context, owner string) ([]domain.Alert,
 		})
 	}
 	for _, alert := range stored {
-		// Legacy global quota alerts must never replace the current personal condition.
+
 		if alert.OwnerID == owner && alert.Name != "StorageUsageHigh" && len(alerts) < 100 {
 			alerts = append(alerts, alert)
 		}
@@ -45,7 +45,7 @@ func (s *Service) ListAlerts(ctx context.Context, owner string) ([]domain.Alert,
 func (s *Service) ReceiveAlerts(ctx context.Context, alerts []domain.Alert) error {
 	for i := range alerts {
 		alert := &alerts[i]
-		// Quota warnings are derived from current usage, never from delayed webhooks.
+
 		if alert.Name == "StorageUsageHigh" {
 			continue
 		}

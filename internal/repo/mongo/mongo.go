@@ -74,11 +74,8 @@ func Connect(ctx context.Context, uri, name string) (*DB, error) {
 func (d *DB) ensureIndexes(ctx context.Context) error {
 	if _, err := d.users.Indexes().CreateOne(ctx, mongodriver.IndexModel{
 		Keys:    bson.D{{Key: "login", Value: 1}},
-		Options: options.Index().SetUnique(true).SetPartialFilterExpression(bson.M{"login": bson.M{"$type": "string"}}),
+		Options: options.Index().SetUnique(true),
 	}); err != nil {
-		return err
-	}
-	if err := d.migrateUserLogins(ctx); err != nil {
 		return err
 	}
 	if _, err := d.files.Indexes().CreateMany(ctx, []mongodriver.IndexModel{

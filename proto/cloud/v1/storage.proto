@@ -43,9 +43,7 @@ option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
   responses: { key: "500" value: { description: "Internal error" schema: { json_schema: { ref: ".cloud.v1.ErrorResponse" } } } }
 };
 
-// CloudStorage provides the application API. File transfers use bounded chunks.
 service CloudStorage {
-  // Register a unique login (3-32 letters, digits, _, - or .) and issue a JWT. Password length is 8-72 UTF-8 bytes.
   rpc Register(RegisterRequest) returns (RegisterResponse) {
     option (google.api.http) = { post: "/api/auth/register" body: "credentials" response_body: "session" };
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
@@ -55,7 +53,6 @@ service CloudStorage {
     };
   }
 
-  // Log in with a unique login and password.
   rpc Login(LoginRequest) returns (LoginResponse) {
     option (google.api.http) = { post: "/api/auth/login" body: "credentials" response_body: "session" };
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
@@ -64,7 +61,6 @@ service CloudStorage {
     };
   }
 
-  // Get the authenticated user's profile and quota usage.
   rpc Me(MeRequest) returns (MeResponse) {
     option (google.api.http) = { get: "/api/me" response_body: "user" };
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
@@ -72,7 +68,6 @@ service CloudStorage {
     };
   }
 
-  // List up to 1000 owned files, newest first. q is a case-insensitive name search.
   rpc ListFiles(ListFilesRequest) returns (ListFilesResponse) {
     option (google.api.http) = { get: "/api/files" response_body: "files" };
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
@@ -80,11 +75,8 @@ service CloudStorage {
     };
   }
 
-  // Send metadata first, followed by data chunks of at most 64 KiB.
-  // HTTP clients use the multipart adapter at POST /api/files, field "file".
   rpc UploadFile(stream UploadFileRequest) returns (UploadFileResponse);
 
-  // Stream raw file bytes with the stored content type. JWT required.
   rpc DownloadFile(DownloadFileRequest) returns (stream DownloadFileResponse) {
     option (google.api.http) = { get: "/api/files/{id}/download" response_body: "body" };
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
@@ -96,7 +88,6 @@ service CloudStorage {
     };
   }
 
-  // Download raw file bytes using a public share token without a JWT.
   rpc PublicDownload(PublicDownloadRequest) returns (stream PublicDownloadResponse) {
     option (google.api.http) = { get: "/api/public/{token}" response_body: "body" };
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
@@ -107,7 +98,6 @@ service CloudStorage {
     };
   }
 
-  // Change only the display name, leaving the S3 object key unchanged.
   rpc RenameFile(RenameFileRequest) returns (RenameFileResponse) {
     option (google.api.http) = { patch: "/api/files/{id}" body: "*" };
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
@@ -116,7 +106,6 @@ service CloudStorage {
     };
   }
 
-  // Delete an owned object, its metadata, and release the user's quota.
   rpc DeleteFile(DeleteFileRequest) returns (DeleteFileResponse) {
     option (google.api.http) = { delete: "/api/files/{id}" };
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
@@ -125,7 +114,6 @@ service CloudStorage {
     };
   }
 
-  // Create a public link or return the existing link.
   rpc ShareFile(ShareFileRequest) returns (ShareFileResponse) {
     option (google.api.http) = { post: "/api/files/{id}/share" response_body: "share_link" };
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
@@ -134,7 +122,6 @@ service CloudStorage {
     };
   }
 
-  // Revoke public access to an owned file.
   rpc UnshareFile(UnshareFileRequest) returns (UnshareFileResponse) {
     option (google.api.http) = { delete: "/api/files/{id}/share" };
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
@@ -143,7 +130,6 @@ service CloudStorage {
     };
   }
 
-  // List personal alerts, including a live warning when the user's quota is at least 80% full.
   rpc ListAlerts(ListAlertsRequest) returns (ListAlertsResponse) {
     option (google.api.http) = { get: "/api/alerts" response_body: "alerts" };
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
@@ -151,8 +137,6 @@ service CloudStorage {
     };
   }
 
-  // Authenticate with ALERT_WEBHOOK_TOKEN instead of a user JWT.
-  // The HTTP adapter accepts Grafana's native webhook payload.
   rpc ReceiveAlerts(ReceiveAlertsRequest) returns (ReceiveAlertsResponse) {
     option (google.api.http) = { post: "/api/alerts/webhook" body: "notification" };
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
@@ -162,8 +146,6 @@ service CloudStorage {
     };
   }
 
-  // Authenticate with S3_EVENT_TOKEN instead of a user JWT.
-  // The private HTTP adapter accepts native VersityGW S3 events.
   rpc ReceiveStorageEvents(ReceiveStorageEventsRequest) returns (ReceiveStorageEventsResponse) {
     option (google.api.http) = { post: "/internal/s3-events" body: "notification" };
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
@@ -256,7 +238,6 @@ message Alert {
 
 message ListAlertsResponse { repeated Alert alerts = 1; }
 
-// Match Grafana's native webhook JSON; unrelated webhook fields are ignored by HTTP decoding.
 message GrafanaNotification { string status = 1; repeated GrafanaAlert alerts = 2; }
 
 message GrafanaAlert {
@@ -268,7 +249,6 @@ message GrafanaAlert {
   string fingerprint = 6;
 }
 
-// Match the S3 event notification payload emitted by VersityGW.
 message StorageNotification {
   string event = 1 [json_name = "Event"];
   repeated StorageEvent records = 2 [json_name = "Records"];
@@ -285,8 +265,6 @@ message Bucket { string name = 1; }
 
 message Object { string key = 1; }
 
-// RPC envelopes are distinct from the reusable data models above.
-// HTTP body/response_body annotations keep the public JSON representation flat.
 message RegisterRequest { Credentials credentials = 1; }
 
 message RegisterResponse { Session session = 1; }
@@ -329,5 +307,4 @@ message ReceiveStorageEventsRequest { StorageNotification notification = 1; }
 
 message ReceiveStorageEventsResponse {}
 
-// HTTP gateway errors use this JSON body instead of google.rpc.Status.
 message ErrorResponse { string error = 1; }

@@ -1,6 +1,6 @@
 package s3_test
 
-//go:generate go run go.uber.org/mock/mockgen@v0.6.0 -source=service.go -destination=mocks_test.go -package=s3_test
+//go:generate go run go.uber.org/mock/mockgen@v0.6.0 -source=service.go -destination=mocks/mocks.go -package=mocks
 
 import (
 	"errors"
@@ -13,6 +13,7 @@ import (
 
 	"cloud/internal/domain"
 	"cloud/internal/service/s3"
+	"cloud/internal/service/s3/mocks"
 	"cloud/pkg/auth"
 )
 
@@ -24,16 +25,16 @@ const (
 )
 
 type fixture struct {
-	repo    *MockRepository
-	store   *MockObjectStore
+	repo    *mocks.MockRepository
+	store   *mocks.MockObjectStore
 	service *s3.Service
 }
 
 func newFixture(t *testing.T) fixture {
 	t.Helper()
 	ctrl := gomock.NewController(t)
-	repo := NewMockRepository(ctrl)
-	store := NewMockObjectStore(ctrl)
+	repo := mocks.NewMockRepository(ctrl)
+	store := mocks.NewMockObjectStore(ctrl)
 	service := s3.NewService(s3.Config{UserQuotaBytes: 100, MaxUploadBytes: 10}, repo, store,
 		auth.New(testSecret, time.Hour), slog.New(slog.NewTextHandler(io.Discard, nil)))
 	return fixture{repo: repo, store: store, service: service}

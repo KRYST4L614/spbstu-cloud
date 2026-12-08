@@ -879,7 +879,6 @@ func (x *ListAlertsResponse) GetAlerts() []*Alert {
 	return nil
 }
 
-// Match Grafana's native webhook JSON; unrelated webhook fields are ignored by HTTP decoding.
 type GrafanaNotification struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Status        string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
@@ -1016,7 +1015,6 @@ func (x *GrafanaAlert) GetFingerprint() string {
 	return ""
 }
 
-// Match the S3 event notification payload emitted by VersityGW.
 type StorageNotification struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Event         string                 `protobuf:"bytes,1,opt,name=event,json=Event,proto3" json:"event,omitempty"`
@@ -1261,8 +1259,6 @@ func (x *Object) GetKey() string {
 	return ""
 }
 
-// RPC envelopes are distinct from the reusable data models above.
-// HTTP body/response_body annotations keep the public JSON representation flat.
 type RegisterRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Credentials   *Credentials           `protobuf:"bytes,1,opt,name=credentials,proto3" json:"credentials,omitempty"`
@@ -2131,7 +2127,6 @@ func (*ReceiveStorageEventsResponse) Descriptor() ([]byte, []int) {
 	return file_cloud_v1_storage_proto_rawDescGZIP(), []int{41}
 }
 
-// HTTP gateway errors use this JSON body instead of google.rpc.Status.
 type ErrorResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Error         string                 `protobuf:"bytes,1,opt,name=error,proto3" json:"error,omitempty"`

@@ -63,7 +63,6 @@ fi
 unset CI_SERVER_TOKEN
 compose exec -T runner gitlab-runner verify
 
-# No token in the remote URL, Git config, credential store, or process arguments.
 cat > "$bootstrap_dir/askpass" <<'ASKPASS'
 #!/bin/sh
 case "$1" in

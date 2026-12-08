@@ -1,6 +1,4 @@
-# HTTP-only routes and response shapes not expressible in OpenAPI v2 proto options.
 paths:
-  # Explicit success responses lose inferred array items when default responses are disabled.
   /api/alerts:
     get:
       responses:
@@ -50,7 +48,6 @@ paths:
         '200':
           description: Generated Swagger 2.0 YAML
           schema: { type: string }
-  # The OpenAPI v2 proto schema type enum has no file type.
   /api/files/{id}/download:
     get:
       responses:

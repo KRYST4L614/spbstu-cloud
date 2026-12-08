@@ -6,6 +6,7 @@ ENSURE_GOLANGCI_LINT = test -x "$(GOLANGCI_LINT)" || GOBIN="$(dir $(GOLANGCI_LIN
 
 generate-all:
 	bash scripts/generate-api.sh
+	go generate ./internal/service/s3
 
 lint:
 	@$(ENSURE_GOLANGCI_LINT)

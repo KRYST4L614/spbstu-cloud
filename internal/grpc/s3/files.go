@@ -109,7 +109,7 @@ func (s *Handler) sendDownload(download *domain.Download, inline bool, sendHeade
 	)); err != nil {
 		return err
 	}
-	// An initial empty body carries the content type even for an empty file.
+
 	if err := send(&httpbody.HttpBody{ContentType: download.File.ContentType}); err != nil {
 		return err
 	}
